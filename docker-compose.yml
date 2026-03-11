@@ -1,0 +1,42 @@
+services:
+
+  postgres_crypto:
+    image: postgres:15
+    container_name: postgres_crypto
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: regp2569
+      POSTGRES_DB: crypto_db
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres_crypto_data:/var/lib/postgresql/data
+
+  airflow:
+    image: apache/airflow:2.9.1
+    container_name: airflow_crypto
+    depends_on:
+      - postgres_crypto
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./extractor:/opt/airflow/extractor
+    command: >
+      bash -c "
+      airflow db init &&
+      airflow users create
+      --username admin
+      --password admin
+      --firstname admin
+      --lastname admin
+      --role Admin
+      --email admin@email.com &&
+      airflow webserver & airflow scheduler
+      "
+
+volumes:
+  postgres_crypto_data:
